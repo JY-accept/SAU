@@ -1,10 +1,12 @@
-[README.md](https://github.com/user-attachments/files/36380734/README.md)
-# SAU# Pilot measurement of the storage–access–utilization decomposition
+[README.md](https://github.com/user-attachments/files/36381037/README.md)
+# SAU: pilot measurement of the abstention-aware Storage–Access–Utilization decomposition
 
-Code for the pilot measurement in the article *Read–Write Memory for Hallucination
-Mitigation: A Survey of Retrieval-Augmented Generation, Agentic Search, and Agent Memory
-through a Unified Decomposition of Answer Errors*. It covers Section 10.4, Appendix C and
-Section S7 of Online Resource 1.
+**SAU** decomposes answer errors into mutually exclusive **S**torage, **A**ccess and
+**U**tilization failures, with explicit abstention, over a two-level read–write memory
+process. This repository contains the code for the SAU pilot measurement in the article
+*Read–Write Memory for Hallucination Mitigation: A Survey of Retrieval-Augmented
+Generation, Agentic Search, and Agent Memory through a Unified Decomposition of Answer
+Errors*. It covers Section 10.4, Appendix C and Section S7 of Online Resource 1.
 
 The code runs the systems, labels every quantity in Definition 2, and computes all tables
 and figures of the pilot from the run logs:
@@ -26,7 +28,7 @@ and figures of the pilot from the run logs:
 | Table S13(b) | Held-out users, five folds (Proposition 5) | `c-analyze` |
 | Tables C6, S10 | Agreement, κ, false-positive and false-negative rates of every labeling procedure | `validation-score` |
 
-All tables are written to `results/` as Markdown, CSV and JSON. `python -m airpilot report`
+All tables are written to `results/` as Markdown, CSV and JSON. `python -m sau report`
 collects them in `results/REPORT.md`.
 
 ---
@@ -57,7 +59,7 @@ Three Python environments are recommended:
 
 | Environment | Install | Used for |
 |---|---|---|
-| pipeline | `pip install -r requirements.txt` (+ `-r requirements-memory.txt` for Study C) | every `python -m airpilot …` command |
+| pipeline | `pip install -r requirements.txt` (+ `-r requirements-memory.txt` for Study C) | every `python -m sau …` command |
 | serving | `pip install -r requirements-serve.txt` | `vllm serve` (scripts/launch_models.sh) |
 | retriever | the retriever environment of Search-R1 (faiss-gpu, see its README) | scripts/launch_retriever.sh |
 
@@ -68,7 +70,7 @@ then set `MEMOS_URL` and `MEMOS_KEY` (see `.env.example`).
 
 ```bash
 bash scripts/download_data.sh
-python -m airpilot corpus-index      # title index of the 21M passages (CPU, ~30 min)
+python -m sau corpus-index           # title index of the 21M passages (CPU, ~30 min)
 ```
 
 | Dataset | Use | Location |
@@ -101,35 +103,35 @@ The servers each step needs are given in brackets. Start them with
 
 ```bash
 # Study A
-python -m airpilot a-prepare            # [judge]  questions, items, HotpotQA sub-questions
-python -m airpilot a-paraphrase         # [judge]  two paraphrases per item
-python -m airpilot a-match              # [-]      storage in D (matching rule, Appendix C.4)
-python -m airpilot a-probes             # [gen]    9 probe samples per item and model
-python -m airpilot a-run                # [gen + retriever]  5 systems, with forced candidates
-python -m airpilot judge --study a      # [judge]  probe answers and system answers
-python -m airpilot a-variants           # [-]      storage-failure variants (Appendix C.5)
-python -m airpilot a-run --variants     # [gen + retriever]
-python -m airpilot judge --study a      # [judge]
-python -m airpilot judge --judge judge_cross --study a   # [judge_cross]  Section S7.3
-python -m airpilot a-analyze            # Tables 11, 12, C2, C3, S11, Eq. (9)
+python -m sau a-prepare                 # [judge]  questions, items, HotpotQA sub-questions
+python -m sau a-paraphrase              # [judge]  two paraphrases per item
+python -m sau a-match                   # [-]      storage in D (matching rule, Appendix C.4)
+python -m sau a-probes                  # [gen]    9 probe samples per item and model
+python -m sau a-run                     # [gen + retriever]  5 systems, with forced candidates
+python -m sau judge --study a           # [judge]  probe answers and system answers
+python -m sau a-variants                # [-]      storage-failure variants (Appendix C.5)
+python -m sau a-run --variants          # [gen + retriever]
+python -m sau judge --study a           # [judge]
+python -m sau judge --judge judge_cross --study a        # [judge_cross]  Section S7.3
+python -m sau a-analyze                 # Tables 11, 12, C2, C3, S11, Eq. (9)
 
 # Study B
-python -m airpilot b-run                # [gen + retriever]  PopQA, k ∈ {0,1,2,3,5,7,10,15,20}
-python -m airpilot judge --study b      # [judge]
-python -m airpilot b-analyze            # Table C4, Fig. 7(a), Table S13(a)
+python -m sau b-run                     # [gen + retriever]  PopQA, k ∈ {0,1,2,3,5,7,10,15,20}
+python -m sau judge --study b           # [judge]
+python -m sau b-analyze                 # Table C4, Fig. 7(a), Table S13(a)
 
 # Study C (OPENAI_API_KEY; MEMOS_URL / MEMOS_KEY)
-python -m airpilot c-run                # Mem0, MemOS, Mem0 with the extractor switched at mid-run
-python -m airpilot c-label              # label every stored entry after every session
-python -m airpilot c-qa                 # storage / access / utilization per question
-python -m airpilot c-analyze            # Table 13, Table C5, Fig. 7(b, c), Table S13(b)
+python -m sau c-run                     # Mem0, MemOS, Mem0 with the extractor switched at mid-run
+python -m sau c-label                   # label every stored entry after every session
+python -m sau c-qa                      # storage / access / utilization per question
+python -m sau c-analyze                 # Table 13, Table C5, Fig. 7(b, c), Table S13(b)
 
 # Validation
-python -m airpilot validation-export    # [gen + retriever]  samples for two annotators
+python -m sau validation-export         # [gen + retriever]  samples for two annotators
 #   ... annotate work/annotation/*.csv (docs/annotation.md) ...
-python -m airpilot validation-score     # Tables C6, S10; gold-answer audit
-python -m airpilot a-robustness         # Table S12, two-stage bootstrap (Section S7.4)
-python -m airpilot report               # results/REPORT.md
+python -m sau validation-score          # Tables C6, S10; gold-answer audit
+python -m sau a-robustness              # Table S12, two-stage bootstrap (Section S7.4)
+python -m sau report                    # results/REPORT.md
 ```
 
 `a-run --systems rag sr1_base --limit 50` runs a subset, which is useful as a first
@@ -139,16 +141,16 @@ check of a new setup.
 
 | Article | Module |
 |---|---|
-| Definition 2, Proposition 1, Eqs. (6)–(9) | `airpilot/core/decomposition.py` |
-| Proposition 3, Eqs. (10)–(11) and the grid fit | `airpilot/core/depth.py` |
-| Proposition 5, Eqs. (18)–(19) and the estimators of Appendix C.6 | `airpilot/core/contamination.py` |
-| Agreement, κ, false-positive and false-negative rates, PPV/NPV | `airpilot/core/stats.py` |
-| Prompts (Appendix C.2–C.3, Search-R1 template) | `airpilot/prompts.py` |
-| Closed-book, one-shot RAG, Search-R1 rollout, ReAct agent | `airpilot/systems.py` |
-| Matching rules (Appendix C.4) and the corpus index | `airpilot/corpus.py` |
-| Abstention detection, normalization, exact match | `airpilot/text.py` |
-| Study A / B / C pipelines | `airpilot/study_a`, `airpilot/study_b`, `airpilot/study_c` |
-| Annotation samples and scoring | `airpilot/validation` |
+| Definition 2, Proposition 1, Eqs. (6)–(9) | `sau/core/decomposition.py` |
+| Proposition 3, Eqs. (10)–(11) and the grid fit | `sau/core/depth.py` |
+| Proposition 5, Eqs. (18)–(19) and the estimators of Appendix C.6 | `sau/core/contamination.py` |
+| Agreement, κ, false-positive and false-negative rates, PPV/NPV | `sau/core/stats.py` |
+| Prompts (Appendix C.2–C.3, Search-R1 template) | `sau/prompts.py` |
+| Closed-book, one-shot RAG, Search-R1 rollout, ReAct agent | `sau/systems.py` |
+| Matching rules (Appendix C.4) and the corpus index | `sau/corpus.py` |
+| Abstention detection, normalization, exact match | `sau/text.py` |
+| Study A / B / C pipelines | `sau/study_a`, `sau/study_b`, `sau/study_c` |
+| Annotation samples and scoring | `sau/validation` |
 
 **Labeling rules** follow Appendix C:
 
@@ -170,7 +172,7 @@ Decoding is greedy.
 
 **Choices this release makes explicit.** The article does not fix the wording of every
 prompt. The closed-book, one-shot RAG, ReAct, paraphrase, memory-answer and memory-labeling
-prompts are this release's defaults. They are all in `airpilot/prompts.py`; if your own
+prompts are this release's defaults. They are all in `sau/prompts.py`; if your own
 runs used different wording, edit them there before running.
 
 ## 6. Configuration
@@ -180,8 +182,8 @@ depth grid, bootstrap sizes and the Study C models. Any value can be overridden 
 command line:
 
 ```bash
-python -m airpilot --set study_a.zeta=4 --set llm.max_workers=64 a-analyze
-python -m airpilot --config configs/my_cluster.yaml a-run
+python -m sau --set study_a.zeta=4 --set llm.max_workers=64 a-analyze
+python -m sau --config configs/my_cluster.yaml a-run
 ```
 
 ## 7. Outputs and logs
@@ -224,7 +226,7 @@ results/
 ## 9. Repository layout
 
 ```
-airpilot/            package (core/, data/, study_a/, study_b/, study_c/, validation/)
+sau/            package (core/, data/, study_a/, study_b/, study_c/, validation/)
 configs/default.yaml configuration
 scripts/             download, model and retriever servers, full run
 docs/annotation.md   guide for the two annotators
