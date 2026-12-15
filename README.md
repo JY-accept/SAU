@@ -172,8 +172,7 @@ Decoding is greedy.
 
 **Choices this release makes explicit.** The article does not fix the wording of every
 prompt. The closed-book, one-shot RAG, ReAct, paraphrase, memory-answer and memory-labeling
-prompts are this release's defaults. They are all in `sau/prompts.py`; if your own
-runs used different wording, edit them there before running.
+prompts are this release's defaults. They are all in `sau/prompts.py`; 
 
 ## 6. Configuration
 
