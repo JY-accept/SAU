@@ -235,15 +235,3 @@ tests/               unit tests and the end-to-end smoke test
 
 MIT (see `LICENSE`). The datasets, checkpoints and corpus are under their own licenses.
 HaluMem in particular is CC BY-NC-ND 4.0.
-
-## Citation
-
-```bibtex
-@article{readwritememory_survey,
-  title  = {Read--Write Memory for Hallucination Mitigation: A Survey of Retrieval-Augmented Generation,
-            Agentic Search, and Agent Memory through a Unified Decomposition of Answer Errors},
-  author = {Anonymous},
-  note   = {Under review},
-  year   = {2026}
-}
-```
